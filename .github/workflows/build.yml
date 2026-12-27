@@ -1,0 +1,19 @@
+name: build
+on: [push, workflow_dispatch]
+jobs:
+  build:
+    runs-on: macos-14
+    steps:
+      - uses: actions/checkout@v4
+      - name: Build dylib
+        run: |
+          SDK=$(xcrun --sdk iphoneos --show-sdk-path)
+          clang++ -x objective-c++ -fobjc-arc -arch arm64 \
+            -miphoneos-version-min=15.0 -isysroot "$SDK" \
+            -framework UIKit -framework Foundation \
+            -dynamiclib -install_name @executable_path/Frameworks/NyankoMenu.dylib \
+            NyankoMenu.m -o NyankoMenu.dylib
+      - uses: actions/upload-artifact@v4
+        with:
+          name: NyankoMenu-dylib
+          path: NyankoMenu.dylib
